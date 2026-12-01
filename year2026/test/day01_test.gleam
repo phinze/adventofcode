@@ -1,17 +1,34 @@
 import day01
 
-// Paste the example from the puzzle text between the quotes. Real input
-// ends with a newline and this starts with one, so string.trim your input
-// before splitting it and both will parse the same.
 const example =
   "
+57
+57
+55
+57
+76
+78
+57
+45
+43
+78
+43
+76
+43
+78
+57
+45
+57
+76
+43
+43
+76
 "
 
 pub fn part1_test() {
-  // Replace 0 with the example answer from the puzzle.
-  assert day01.part1(example) == 0
+  assert day01.part1(example) == 186_276
 }
 
 pub fn part2_test() {
-  assert day01.part2(example) == 0
+  assert day01.part2(example) == 193_050
 }
