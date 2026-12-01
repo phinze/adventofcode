@@ -3,17 +3,16 @@ package aoc
 import (
 	"errors"
 	"fmt"
-	"io/ioutil"
+	"io"
 	"net/http"
 	"os"
 	"path/filepath"
 	"strconv"
 	"strings"
-
-	req "github.com/imroc/req/v3"
 )
 
 const cacheDir = "../.aoc-input-cache"
+const sessionPath = "../session.cookie"
 const inputUrl = "https://adventofcode.com/%d/day/%d/input"
 const userAgent = "phinze-aoc-fetcher/dev https://github.com/phinze/adventofcode/blob/main/aoc/aoc.go"
 
@@ -66,25 +65,41 @@ func FetchInput(year int, day int) (string, error) {
 }
 
 func GetInputFromServer(year int, day int) (string, error) {
-	// Setting user agent as requested here:
-	//   https://reddit.com/r/adventofcode/comments/z9dhtd/please_include_your_contact_info_in_the_useragent/
-	client := req.C().SetUserAgent(userAgent)
 	url := fmt.Sprintf(inputUrl, year, day)
 
 	// Need manually arranged session cookie grabbed from browser
-	session, err := ioutil.ReadFile("../session.cookie")
+	session, err := os.ReadFile(sessionPath)
 	if err != nil {
 		return "", err
 	}
-	cookie := &http.Cookie{
+
+	req, err := http.NewRequest(http.MethodGet, url, nil)
+	if err != nil {
+		return "", err
+	}
+	// Setting user agent as requested here:
+	//   https://reddit.com/r/adventofcode/comments/z9dhtd/please_include_your_contact_info_in_the_useragent/
+	req.Header.Set("User-Agent", userAgent)
+	req.AddCookie(&http.Cookie{
 		Name:  "session",
 		Value: strings.TrimSpace(string(session)),
-	}
+	})
 
-	resp, err := client.R().SetCookies(cookie).Get(url)
+	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
 		return "", err
 	}
+	defer resp.Body.Close()
 
-	return resp.ToString()
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return "", err
+	}
+	// Don't let an error page (puzzle not unlocked yet, expired cookie) land
+	// in the cache masquerading as input.
+	if resp.StatusCode != http.StatusOK {
+		return "", fmt.Errorf("fetching %s: %s: %s", url, resp.Status, strings.TrimSpace(string(body)))
+	}
+
+	return string(body), nil
 }

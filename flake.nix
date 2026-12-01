@@ -18,6 +18,11 @@
             graphviz
             go
             gopls
+
+            # Gleam (Erlang target) for 2026
+            gleam
+            beamPackages.erlang
+            beamPackages.rebar3
           ];
         };
       });
