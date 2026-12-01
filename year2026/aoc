@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+# Daily driver for the 2026 Gleam solutions. Run from anywhere; it cds here.
+#
+#   ./aoc new N     scaffold src/dayNN.gleam + test/dayNN_test.gleam, fetch input
+#   ./aoc input N   fetch (or reuse cached) input, print its path
+#   ./aoc run N     fetch input if needed, then run both parts
+#   ./aoc test      run every example test (gleam test)
+#
+# Fetching goes through the Go harness (../cmd/aocinput) so the session
+# cookie, cache, and User-Agent are handled in exactly one place.
+set -euo pipefail
+cd "$(dirname "$0")"
+
+YEAR=2026
+
+usage() { sed -n '2,8s/^# \{0,1\}//p' "$0"; exit 2; }
+
+day_arg() {
+  [[ "${1:-}" =~ ^[0-9]+$ ]] || usage
+  echo $((10#$1))
+}
+
+fetch() { go run ../cmd/aocinput "$YEAR" "$1"; }
+
+cmd="${1:-}"
+case "$cmd" in
+  new)
+    day=$(day_arg "${2:-}")
+    mod=$(printf 'day%02d' "$day")
+    src="src/$mod.gleam"
+    tst="test/${mod}_test.gleam"
+    for f in "$src" "$tst"; do
+      [[ -e "$f" ]] && { echo "$f already exists" >&2; exit 1; }
+    done
+    cat > "$src" <<GLEAM
+import aoc
+
+pub fn main() -> Nil {
+  aoc.run($day, part1, part2)
+}
+
+pub fn part1(input: String) -> Int {
+  todo as "part 1"
+}
+
+pub fn part2(input: String) -> Int {
+  todo as "part 2"
+}
+GLEAM
+    cat > "$tst" <<GLEAM
+import $mod
+
+// Paste the example from the puzzle text between the quotes. Real input
+// ends with a newline and this starts with one, so string.trim your input
+// before splitting it and both will parse the same.
+const example =
+  "
+"
+
+pub fn part1_test() {
+  // Replace 0 with the example answer from the puzzle.
+  assert $mod.part1(example) == 0
+}
+
+pub fn part2_test() {
+  assert $mod.part2(example) == 0
+}
+GLEAM
+    echo "wrote $src and $tst"
+    fetch "$day" || echo "(input fetch failed; fix that and run ./aoc input $day)" >&2
+    ;;
+  input)
+    fetch "$(day_arg "${2:-}")"
+    ;;
+  run)
+    day=$(day_arg "${2:-}")
+    fetch "$day" > /dev/null
+    gleam run -m "$(printf 'day%02d' "$day")"
+    ;;
+  test)
+    gleam test
+    ;;
+  *)
+    usage
+    ;;
+esac
