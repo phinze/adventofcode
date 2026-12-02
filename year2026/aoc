@@ -5,6 +5,8 @@
 #   ./aoc input N   fetch (or reuse cached) input, print its path
 #   ./aoc run N     fetch input if needed, then run both parts
 #   ./aoc test      run every example test (gleam test)
+#   ./aoc test N    run just day N's tests
+#   ./aoc test N P  run just day N's part P test
 #
 # Fetching goes through the Go harness (../cmd/aocinput) so the session
 # cookie, cache, and User-Agent are handled in exactly one place.
@@ -13,7 +15,7 @@ cd "$(dirname "$0")"
 
 YEAR=2026
 
-usage() { sed -n '2,8s/^# \{0,1\}//p' "$0"; exit 2; }
+usage() { sed -n '2,10s/^# \{0,1\}//p' "$0"; exit 2; }
 
 day_arg() {
   [[ "${1:-}" =~ ^[0-9]+$ ]] || usage
@@ -78,7 +80,16 @@ GLEAM
     gleam run -m "$(printf 'day%02d' "$day")"
     ;;
   test)
-    gleam test
+    if [[ -z "${2:-}" ]]; then
+      gleam test
+    else
+      target="$(printf 'day%02d_test' "$(day_arg "$2")")"
+      if [[ -n "${3:-}" ]]; then
+        [[ "$3" =~ ^[12]$ ]] || usage
+        target="$target.part${3}_test"
+      fi
+      gleam test -- "$target"
+    fi
     ;;
   *)
     usage
