@@ -2,8 +2,11 @@
 //// input and print both answers. Fetching is the Go harness's job (see
 //// `./aoc input`), so the cookie and User-Agent live in one place.
 
+import gleam/dict.{type Dict}
 import gleam/int
 import gleam/io
+import gleam/list
+import gleam/option.{type Option, None, Some}
 import gleam/string
 import simplifile
 
@@ -37,4 +40,27 @@ pub fn run(day: Int, part1: fn(String) -> a, part2: fn(String) -> b) -> Nil {
   io.println("day " <> int.to_string(day))
   io.println("  part 1: " <> string.inspect(part1(input)))
   io.println("  part 2: " <> string.inspect(part2(input)))
+}
+
+pub fn freq(l: List(a)) -> Dict(a, Int) {
+  list.fold(l, dict.new(), fn(c, x) { dict.upsert(c, x, inc) })
+}
+
+pub fn inc(x: Option(Int)) -> Int {
+  case x {
+    Some(i) -> i + 1
+    None -> 1
+  }
+}
+
+pub fn dec(x: Option(Int)) -> Int {
+  case x {
+    Some(i) -> i - 1
+    None -> 0
+  }
+}
+
+pub fn must_int(s: String) -> Int {
+  let assert Ok(n) = int.parse(s)
+  n
 }
