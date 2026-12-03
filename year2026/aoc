@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 # Daily driver for the 2026 Gleam solutions. Run from anywhere; it cds here.
+# (Harness: vibed by Claude. Solutions in src/dayNN.gleam: typed by Paul.
+# See README.md.)
 #
 #   ./aoc new N     scaffold src/dayNN.gleam + test/dayNN_test.gleam, fetch input
 #   ./aoc input N   fetch (or reuse cached) input, print its path
@@ -15,7 +17,7 @@ cd "$(dirname "$0")"
 
 YEAR=2026
 
-usage() { sed -n '2,10s/^# \{0,1\}//p' "$0"; exit 2; }
+usage() { sed -n '2,12s/^# \{0,1\}//p' "$0"; exit 2; }
 
 day_arg() {
   [[ "${1:-}" =~ ^[0-9]+$ ]] || usage
@@ -36,17 +38,19 @@ case "$cmd" in
     done
     cat > "$src" <<GLEAM
 import aoc
+import gleam/string
 
 pub fn main() -> Nil {
   aoc.run($day, part1, part2)
 }
 
 pub fn part1(input: String) -> Int {
-  todo as "part 1"
+  // Placeholder so the stub compiles cleanly; the tests stay red.
+  string.length(input)
 }
 
 pub fn part2(input: String) -> Int {
-  todo as "part 2"
+  string.length(input)
 }
 GLEAM
     cat > "$tst" <<GLEAM
