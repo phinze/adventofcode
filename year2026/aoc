@@ -38,6 +38,7 @@ case "$cmd" in
     done
     cat > "$src" <<GLEAM
 import aoc
+import gleam/list
 import gleam/string
 
 pub fn main() -> Nil {
@@ -45,12 +46,30 @@ pub fn main() -> Nil {
 }
 
 pub fn part1(input: String) -> Int {
-  // Placeholder so the stub compiles cleanly; the tests stay red.
-  string.length(input)
+  input |> parse |> solve1
 }
 
 pub fn part2(input: String) -> Int {
-  string.length(input)
+  input |> parse |> solve2
+}
+
+// Swap this alias for a real type once you know the input's shape.
+type Puzzle =
+  List(String)
+
+fn parse(input: String) -> Puzzle {
+  input
+  |> string.trim
+  |> string.split("\n")
+}
+
+// Placeholders so the stub compiles cleanly; the tests stay red.
+fn solve1(puzzle: Puzzle) -> Int {
+  list.length(puzzle)
+}
+
+fn solve2(puzzle: Puzzle) -> Int {
+  list.length(puzzle)
 }
 GLEAM
     cat > "$tst" <<GLEAM
